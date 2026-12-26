@@ -224,6 +224,33 @@ describe('exec (async)', () => {
     expect(result.stderr).toBe('');
     expect(result.exitCode).toBe(0);
   });
+
+  test('ends stdin when none is provided', async () => {
+    const result = await x(
+      'node',
+      ['-e', 'process.stdin.pipe(process.stdout)'],
+      {
+        timeout: 5000
+      }
+    );
+
+    expect(result.stdout).toBe('');
+    expect(result.exitCode).toBe(0);
+  });
+
+  test('ends stdin when the stdin process has no stdout', async () => {
+    const source = x('node', ['-e', ''], {
+      nodeOptions: {stdio: 'ignore'}
+    });
+    const result = await x(
+      'node',
+      ['-e', 'process.stdin.pipe(process.stdout)'],
+      {timeout: 5000, stdin: source}
+    );
+
+    expect(result.stdout).toBe('');
+    expect(result.exitCode).toBe(0);
+  });
 });
 
 describe('exec (sync)', () => {
